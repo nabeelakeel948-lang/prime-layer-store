@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
+.env
+
+# Local JSON data store (dev only)
+api/database/data.json
+
+# Uploaded product images (re-upload via admin in production, or remove this line to version them)
+api/uploads/products/*
+!api/uploads/products/.gitkeep
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

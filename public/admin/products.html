@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products — Prime Layer Admin</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="adminSidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <h2>Products</h2>
+      <div class="admin-actions">
+        <a class="btn btn-outline btn-sm" href="/api/admin/products/export/csv" target="_blank">Export CSV</a>
+        <label class="btn btn-outline btn-sm" style="margin-bottom:0;">
+          Import CSV <input type="file" id="csvImportInput" accept=".csv" style="display:none;">
+        </label>
+        <button class="btn btn-sm" id="newProductBtn">+ Add Product</button>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <table class="admin-table">
+        <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="productsTableBody"><tr><td colspan="7" style="text-align:center;color:var(--color-ink-soft);">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- Product form modal -->
+<div class="modal-backdrop" id="productModalBackdrop">
+  <div class="modal">
+    <h3 id="modalTitle">Add Product</h3>
+    <form id="productForm">
+      <input type="hidden" name="id" id="productId">
+      <div class="form-grid">
+        <div class="form-row full"><label>Product Name</label><input type="text" name="name" required></div>
+        <div class="form-row full"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+        <div class="form-row"><label>Price (Rs)</label><input type="number" name="price" min="0" step="1" required></div>
+        <div class="form-row"><label>Discount Price (Rs, optional)</label><input type="number" name="discount_price" min="0" step="1"></div>
+        <div class="form-row"><label>Stock Quantity</label><input type="number" name="stock" min="0" step="1" required></div>
+        <div class="form-row">
+          <label>Category</label>
+          <select name="category" required>
+            <option value="men">Men</option>
+            <option value="women">Women</option>
+            <option value="new-arrivals">New Arrivals</option>
+          </select>
+        </div>
+        <div class="form-row full"><label>Sizes (comma separated, e.g. S,M,L,XL)</label><input type="text" name="sizes" placeholder="S,M,L,XL"></div>
+        <div class="form-row full">
+          <label>Product Images (up to 6)</label>
+          <input type="file" name="images" id="imagesInput" accept="image/*" multiple>
+          <div class="thumb-row" id="existingThumbs"></div>
+        </div>
+        <div class="form-row full checkbox-row"><input type="checkbox" name="is_featured" id="isFeatured"><label for="isFeatured" style="margin:0;">Featured on homepage</label></div>
+        <div class="form-row full checkbox-row"><input type="checkbox" name="is_visible" id="isVisible" checked><label for="isVisible" style="margin:0;">Visible on store</label></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px;">
+        <button class="btn" type="submit">Save Product</button>
+        <button class="btn btn-outline" type="button" id="cancelModalBtn">Cancel</button>
+      </div>
+      <div class="form-msg" id="productFormMsg"></div>
+    </form>
+  </div>
+</div>
+
+<script src="/admin/assets/js/admin-common.js"></script>
+<script src="/admin/assets/js/products.js"></script>
+</body>
+</html>

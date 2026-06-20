@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reviews — Prime Layer Admin</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar" id="adminSidebar"></aside>
+  <main class="admin-main">
+    <div class="admin-topbar"><h2>Reviews</h2></div>
+    <div class="admin-card">
+      <table class="admin-table">
+        <thead><tr><th>Product</th><th>Name</th><th>Rating</th><th>Comment</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="reviewsTableBody"><tr><td colspan="6" style="text-align:center;color:var(--color-ink-soft);">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<script src="/admin/assets/js/admin-common.js"></script>
+<script>
+async function loadReviews() {
+  const tbody = document.getElementById('reviewsTableBody');
+  try {
+    const reviews = await adminGet('/reviews');
+    if (!reviews.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--color-ink-soft);">No reviews yet.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = reviews.map(r => `
+      <tr>
+        <td>${r.product_name || r.product_id}</td>
+        <td>${r.name}</td>
+        <td>${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</td>
+        <td style="max-width:280px;">${r.comment || ''}</td>
+        <td><span class="pill ${r.is_approved ? 'approved' : 'pending'}">${r.is_approved ? 'Approved' : 'Pending'}</span></td>
+        <td class="admin-actions">
+          ${!r.is_approved ? `<button class="btn btn-sm" data-approve="${r.id}">Approve</button>` : ''}
+          <button class="btn btn-outline btn-sm" data-delete="${r.id}" style="color:var(--color-error);border-color:var(--color-error);">Delete</button>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-approve]').forEach(btn => btn.addEventListener('click', async () => {
+      try { await adminSend(`/reviews/${btn.dataset.approve}/approve`, 'PATCH'); adminToast('Review approved'); loadReviews(); }
+      catch (err) { adminToast(err.message); }
+    }));
+    tbody.querySelectorAll('[data-delete]').forEach(btn => btn.addEventListener('click', async () => {
+      if (!confirm('Delete this review?')) return;
+      try { await adminSend(`/reviews/${btn.dataset.delete}`, 'DELETE'); adminToast('Review deleted'); loadReviews(); }
+      catch (err) { adminToast(err.message); }
+    }));
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--color-error);">${err.message}</td></tr>`;
+  }
+}
+
+(async function () {
+  await initAdminShell('/admin/reviews.html');
+  loadReviews();
+})();
+</script>
+</body>
+</html>

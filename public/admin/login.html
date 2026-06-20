@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — Prime Layer Store</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<div class="login-shell">
+  <div class="login-card">
+    <a href="/" class="logo">Prime <span>Layer</span></a>
+    <p style="text-align:center;color:var(--color-ink-soft);font-size:0.88rem;margin-bottom:24px;">Admin Panel</p>
+    <form id="loginForm">
+      <div class="form-row"><label>Username</label><input type="text" name="username" required autofocus></div>
+      <div class="form-row"><label>Password</label><input type="password" name="password" required></div>
+      <button class="btn btn-block" type="submit">Log In</button>
+      <div class="form-msg" id="loginMsg"></div>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const msgEl = document.getElementById('loginMsg');
+  const btn = form.querySelector('button');
+  btn.disabled = true;
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: form.username.value, password: form.password.value })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    window.location.href = '/admin/dashboard.html';
+  } catch (err) {
+    msgEl.textContent = err.message;
+    msgEl.className = 'form-msg error';
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
